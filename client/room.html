@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room Chat</title>
+</head>
+
+<body>
+    <h2>Room Chat</h2>
+
+    <div>
+        <input id="room" placeholder="Room name" />
+        <button onclick="join()">Join Room</button>
+    </div>
+
+    <hr>
+
+    <div>
+        <input type="text" id="msg" placeholder="Enter your message">
+        <button onclick="send()">Send</button>
+    </div>
+
+    <ul id="messages"></ul>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        const socket = io('http://localhost:3000');
+
+        socket.on('connect', () => {
+            console.log('Connected: ', socket.id);
+        });
+
+        socket.on('joined', msg => {
+            alert(msg);
+        });
+
+        socket.on('newMessage', (data) => {
+            const li = document.createElement('li');
+            li.innerText = `[${data.room}] ${data.sender}: ${data.text}`;
+            document.getElementById('messages').appendChild(li);
+        });
+
+        function join() {
+            const room = document.getElementById('room').value;
+            socket.emit('joinRoom', room);
+        }
+
+        function send() {
+            const room = document.getElementById('room').value;
+            const msg = document.getElementById('msg').value;
+
+            socket.emit('sendMessage', {
+                room,
+                message: msg
+            });
+        }
+    </script>
+</body>
+
+</html>

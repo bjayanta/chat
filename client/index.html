@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Socket Test</title>
+</head>
+
+<body>
+    <input type="text" id="msg" placeholder="Enter your message">
+    <button onclick="send()">Send</button>
+
+    <ul id="messages"></ul>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        const socket = io('http://localhost:3000');
+
+        socket.on('connect', () => {
+            console.log('Connected: ', socket.id);
+        });
+
+        socket.on('newMessage', (data) => {
+            const li = document.createElement('li');
+            li.innerText = `${data.sender}: ${data.text}`;
+            document.getElementById('messages').appendChild(li);
+        });
+
+        function send() {
+            const msg = document.getElementById('msg').value;
+            socket.emit('sendMessage', msg);
+        }
+    </script>
+</body>
+
+</html>
